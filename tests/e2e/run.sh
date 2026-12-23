@@ -6,6 +6,7 @@
 # directory both share when Terraform runs in a container of its own. Terraform reaches the stub on
 # a port the daemon publishes, on loopback, or on the daemon's host under a TCP DOCKER_HOST: set
 # E2E_STUB_ADDRESS to an address of the daemon's host that Terraform reaches otherwise.
+# E2E_STUB_IMAGE names the stub's image in another registry than Docker Hub.
 #
 #   E2E_IMAGE=gitlab/gitlab-runner:ubuntu-v19.5.2 sh tests/e2e/run.sh
 
@@ -58,12 +59,14 @@ cd "$(dirname "$0")"
 
 CONTAINER=gitlab-runner-e2e
 COORDINATOR=gitlab-runner-e2e-coordinator
+STUB_IMAGE="${E2E_STUB_IMAGE:-python:3.13.9-slim}"
 TOKEN=glrt-an-e2e-token
 
 tf() {
   terraform "$@" -input=false -no-color \
     -var "image=${E2E_IMAGE}" -var "data_directory=${DATA_DIRECTORY}" \
-    -var "stub_address=${STUB_ADDRESS}" -var "stub_host=${STUB_HOST}"
+    -var "stub_address=${STUB_ADDRESS}" -var "stub_host=${STUB_HOST}" \
+    -var "stub_image=${STUB_IMAGE}"
 }
 
 expect() {
@@ -142,6 +145,9 @@ until docker info > /dev/null 2>&1; do
   fi
   sleep 1
 done
+
+# With the credentials of docker login. Terraform then finds the image in the daemon.
+docker pull --quiet "${STUB_IMAGE}"
 
 terraform init -input=false -no-color > /dev/null
 tf apply -auto-approve > /dev/null

@@ -31,6 +31,11 @@ variable "stub_host" {
   description = "Host Terraform reaches the stub's published port at."
 }
 
+variable "stub_image" {
+  type        = string
+  description = "Python image the stub runs on."
+}
+
 locals {
   stub_port = 19080
   token     = "glrt-an-e2e-token"
@@ -54,7 +59,7 @@ resource "docker_image" "runner" {
 }
 
 resource "docker_image" "stub" {
-  name         = "python:3.13.9-slim"
+  name         = var.stub_image
   keep_locally = true
 }
 

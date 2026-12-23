@@ -9,4 +9,6 @@ Terraform E2E:
   parallel:
     matrix:
       - E2E_IMAGE: gitlab/gitlab-runner:ubuntu-v19.5.2
+  variables:
+    E2E_STUB_IMAGE: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/python:3.13.9-slim
 ...
